@@ -38,7 +38,7 @@ def fetch_status():
     last_msg_id = None
     while True:
         try:
-            resp = requests.get(f"http://{TBEAM_IP}:5555/status", timeout=5)
+            resp = requests.get(f"http://{TBEAM_IP}/json/report", timeout=5)
             data = resp.json()
 
             # Batería
