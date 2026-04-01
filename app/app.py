@@ -23,7 +23,8 @@ class Message(db.Model):
     timestamp = db.Column(db.Float)
     node = db.Column(db.String(50), nullable=True)
 
-db.create_all()
+with app.app_context():
+    db.create_all()
 
 # --------------------
 # Estado de la batería
