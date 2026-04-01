@@ -1,0 +1,11 @@
+version: "3.9"
+
+services:
+  meshtastic-dashboard:
+    build: .
+    container_name: meshtastic-dashboard
+    environment:
+      - TBEAM_IP=192.168.2.23  # IP de tu T-Beam
+    ports:
+      - "5000:5000"
+    restart: unless-stopped

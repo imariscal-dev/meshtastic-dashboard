@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Meshtastic Dashboard Profesional</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    var socket = io();
+
+    // Mensajes nuevos
+    socket.on('new_message', function(msg){
+      const list = document.getElementById('msg-list');
+      const li = document.createElement('li');
+      li.className = 'list-group-item';
+      li.textContent = msg.node ? `[${msg.node}] ${msg.text}` : msg.text;
+      list.appendChild(li);
+      if(list.children.length > 50) list.removeChild(list.children[0]);
+    });
+
+    // Actualización batería
+    socket.on('battery_update', function(data){
+      document.getElementById('battery-voltage').textContent = data.voltage.toFixed(2) + ' V';
+      document.getElementById('battery-percent').textContent = data.percent + ' %';
+      document.getElementById('battery-bar').style.width = data.percent + '%';
+      if(data.percent < 20){
+        document.getElementById('battery-bar').classList.add('bg-danger');
+      } else {
+        document.getElementById('battery-bar').classList.remove('bg-danger');
+      }
+    });
+
+    function sendMessage() {
+      const msgInput = document.getElementById('msg-input');
+      const destInput = document.getElementById('dest-input');
+      const msg = msgInput.value;
+      const dest = destInput.value || null;
+      if(!msg) return;
+      socket.emit('send_message', {msg: msg, dest: dest});
+      msgInput.value = '';
+      destInput.value = '';
+    }
+  </script>
+</head>
+<body class="p-4">
+  <div class="container">
+    <h1 class="mb-4">Meshtastic Dashboard Profesional</h1>
+
+    <div class="mb-3">
+      <label class="form-label">Enviar mensaje:</label>
+      <div class="input-group mb-2">
+        <input type="text" id="msg-input" class="form-control" placeholder="Escribe tu mensaje">
+        <input type="text" id="dest-input" class="form-control" placeholder="Nodo destino (opcional)">
+        <button class="btn btn-primary" onclick="sendMessage()">Enviar</button>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <h5>Batería:</h5>
+      <p>Voltaje: <span id="battery-voltage">0 V</span> | Nivel: <span id="battery-percent">0%</span></p>
+      <div class="progress">
+        <div id="battery-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div>
+      <h5>Últimos mensajes:</h5>
+      <ul id="msg-list" class="list-group">
+        {% for msg in messages %}
+          <li class="list-group-item">{{ msg.node if msg.node else '' }} {{ msg.text }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
